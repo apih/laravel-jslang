@@ -147,6 +147,8 @@
         }
 
         for (let [key, value] of Object.entries(sortedReplace)) {
+            value = value === null || typeof value === 'undefined' ? '' : String(value);
+
             message = message.replace(new RegExp(':' + key, 'gi'), function (match) {
                 match = match.slice(1);
 
