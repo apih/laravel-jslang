@@ -79,20 +79,22 @@ class JsLang
         }
 
         $keys = explode('.', $namespace);
-        $partialNamespace = '';
+        $lastIndex = count($keys) - 1;
+        $space = $minify ? '' : ' ';
+        $target = 'window';
         $prefix = '';
 
-        foreach ($keys as $key) {
-            $partialNamespace = trim("{$partialNamespace}.{$key}.", '.');
+        foreach ($keys as $index => $key) {
+            // Use bracket notation so keys like "en-US" produce valid JavaScript
+            $target .= '[' . json_encode($key, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . ']';
 
-            if ($partialNamespace === $namespace) {
-                $prefix .= "window.{$partialNamespace} = ";
+            if ($index === $lastIndex) {
+                $prefix .= "{$target}{$space}={$space}";
             } else {
-                $prefix .= "window.{$partialNamespace} = window.{$partialNamespace} || {}; ";
+                $prefix .= "{$target}{$space}={$space}{$target}{$space}||{$space}{};{$space}";
             }
         }
 
-        $prefix = $minify ? str_replace(' ', '', $prefix) : $prefix;
         $contents = $prefix . json_encode($contents, ($minify ? 0 : JSON_PRETTY_PRINT) | JSON_FORCE_OBJECT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . ';';
 
         return $contents;
