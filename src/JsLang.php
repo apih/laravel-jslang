@@ -53,7 +53,7 @@ class JsLang
                         $contents[$key] = [];
                     }
 
-                    $contents[$key] = array_merge($contents[$key], include $file);
+                    $contents[$key] = array_replace_recursive($contents[$key], include $file);
                 }
             }
         } elseif ($type === 'long') {
