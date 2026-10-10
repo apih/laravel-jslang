@@ -77,10 +77,11 @@
 
         if (key.indexOf('.') !== -1 && key.indexOf(' ') === -1) {
             message = key.split('.').reduce(function (obj, key) {
-                return typeof obj === 'object' ? obj[key] : '';
+                return obj !== null && typeof obj === 'object' ? obj[key] : '';
             }, messages[locale].short);
 
-            found = message ? true : false;
+            // Group keys resolve to objects, which are not translations
+            found = typeof message === 'string' && message !== '';
         }
 
         if (!found && messages[locale].hasOwnProperty('long')) {
