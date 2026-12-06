@@ -8,6 +8,7 @@ class JsLang
 {
     protected Filesystem $filesystem;
     protected array $paths;
+    protected array|null $hashes = null;
 
     /**
      * Create a new instance.
@@ -105,15 +106,35 @@ class JsLang
      */
     public function getUrl(string $locale, string $type, bool $absolute = true): string
     {
-        $file = $this->publicLangPath('hashes.json');
-        $any = '';
-
-        if ($this->filesystem->exists($file)) {
-            $hashes = json_decode($this->filesystem->get($file), true);
-            $any = '.' . $hashes["{$locale}.{$type}"];
-        }
+        $hash = $this->getHash($locale, $type);
+        $any = $hash === null ? '' : ".{$hash}";
 
         return route(config('jslang.route_name'), ['locale' => $locale, 'type' => $type, 'any' => $any], $absolute);
+    }
+
+    /**
+     * Get the hash of the generated file by locale and type, if any.
+     */
+    public function getHash(string $locale, string $type): string|null
+    {
+        if ($this->hashes === null) {
+            $file = $this->publicLangPath('hashes.json');
+            $hashes = $this->filesystem->exists($file) ? json_decode($this->filesystem->get($file), true) : null;
+
+            $this->hashes = is_array($hashes) ? $hashes : [];
+        }
+
+        $hash = $this->hashes["{$locale}.{$type}"] ?? null;
+
+        return is_string($hash) && $hash !== '' ? $hash : null;
+    }
+
+    /**
+     * Forget the loaded hashes.
+     */
+    public function forgetHashes(): void
+    {
+        $this->hashes = null;
     }
 
     /**

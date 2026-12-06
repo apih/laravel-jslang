@@ -48,6 +48,8 @@ class ClearCommand extends Command
             }
         }
 
+        $this->jsLang->forgetHashes();
+
         // Delete all generated files
         $files = $this->filesystem->allFiles($this->jsLang->publicLangPath());
 

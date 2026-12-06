@@ -64,6 +64,7 @@ class GenerateCommand extends Command
 
         // Store hashes
         $this->filesystem->put($this->jsLang->publicLangPath('hashes.json'), json_encode($this->hashes, JSON_PRETTY_PRINT));
+        $this->jsLang->forgetHashes();
 
         $this->info('JS files for front-end language localization has been created successfully!');
     }
