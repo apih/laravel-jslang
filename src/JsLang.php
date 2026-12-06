@@ -138,6 +138,14 @@ class JsLang
     }
 
     /**
+     * Get the cache key for the runtime generated contents, versioned by the current hash.
+     */
+    public function cacheKey(string $locale, string $type): string
+    {
+        return rtrim("jslang-{$locale}-{$type}-" . $this->getHash($locale, $type), '-');
+    }
+
+    /**
      * Get the path to the public language directory.
      */
     public function publicLangPath(string $path = ''): string

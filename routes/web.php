@@ -8,8 +8,7 @@ Route::get(config('jslang.public_lang_dir') . '/{locale}/{type}{any?}.js', stati
     $jsLang = app(JsLang::class);
 
     $cacheDuration = $isLocal ? 3 : config('jslang.cache_duration');
-    $cacheKey = "jslang-{$locale}-{$type}";
-    $content = cache()->remember($cacheKey, $cacheDuration, static fn () => $jsLang->getContents($locale, $type, !$isLocal));
+    $content = cache()->remember($jsLang->cacheKey($locale, $type), $cacheDuration, static fn () => $jsLang->getContents($locale, $type, !$isLocal));
 
     return response($content)->withHeaders([
         'Cache-Control' => "public, max-age={$cacheDuration}, s-maxage={$cacheDuration}, immutable",

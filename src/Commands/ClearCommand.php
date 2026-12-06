@@ -41,9 +41,10 @@ class ClearCommand extends Command
      */
     public function handle(): void
     {
-        // Delete all caches
+        // Delete all caches; older hashes expire on their own
         foreach (config('jslang.locales') as $locale) {
             foreach (['short', 'long', 'all'] as $type) {
+                cache()->forget($this->jsLang->cacheKey($locale, $type));
                 cache()->forget("jslang-{$locale}-{$type}");
             }
         }
